@@ -5,34 +5,50 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 const posts = (await getCollection("posts", ({ data }) => !data.draft)).sort(
   (a, b) => (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0),
 );
+
+const derivationPrefix = "derivations/";
+const sections = [
+  {
+    id: "derivations",
+    title: "推导",
+    posts: posts.filter((post) => post.id.startsWith(derivationPrefix)),
+  },
+  {
+    id: "notes",
+    title: "Notes",
+    posts: posts.filter((post) => !post.id.startsWith(derivationPrefix)),
+  },
+];
 ---
 
 <BaseLayout>
-  <section class="note-list">
-    <h2>Notes</h2>
+  {
+    sections.map(({ id, title, posts }) => (
+      <section class="note-list" id={id}>
+        <h2>{title}</h2>
 
-    {
-      posts.length === 0 ? (
-        <p>No notes yet.</p>
-      ) : (
-        <ul>
-          {posts.map((post) => (
-            <li>
-              <a href={`/posts/${post.id}/`}>{post.data.title}</a>
-              {post.data.date && (
-                <time datetime={post.data.date.toISOString()}>
-                  {post.data.date.toLocaleDateString("en", {
-                    year: "numeric",
-                    month: "short",
-                    day: "numeric",
-                  })}
-                </time>
-              )}
-              {post.data.description && <p>{post.data.description}</p>}
-            </li>
-          ))}
-        </ul>
-      )
-    }
-  </section>
+        {posts.length === 0 ? (
+          <p>No notes yet.</p>
+        ) : (
+          <ul>
+            {posts.map((post) => (
+              <li>
+                <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+                {post.data.date && (
+                  <time datetime={post.data.date.toISOString()}>
+                    {post.data.date.toLocaleDateString("en", {
+                      year: "numeric",
+                      month: "short",
+                      day: "numeric",
+                    })}
+                  </time>
+                )}
+                {post.data.description && <p>{post.data.description}</p>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    ))
+  }
 </BaseLayout>
